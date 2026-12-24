@@ -1,0 +1,352 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>A Thousand Lanterns for 2027</title>
+<meta name="claude:search" content="An interactive New Year 2027 sky lantern experience inspired by the Yi Peng festival. Write a wish, release your lantern among hundreds of others, tap for fireworks and open a letter. Built with Three.js without photos.">
+<link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;1,500&family=Great+Vibes&family=Pinyon+Script&family=Figtree:wght@400;600&display=swap" rel="stylesheet">
+<style>
+html,body{margin:0;height:100%;overflow:hidden;background:#070b24;color:#ffedcc;font-family:Figtree,system-ui,sans-serif}
+body{background:linear-gradient(#050818,#101a45 65%,#3a2448)}
+canvas,#land{position:fixed;left:0}
+canvas{top:0;touch-action:none}
+#land{bottom:0;width:100%;height:24vh;pointer-events:none;transition:transform 9s ease-in-out}
+.ui{position:fixed;left:0;right:0;text-align:center;padding:14px;pointer-events:none;text-shadow:0 2px 12px #050818}
+header{top:env(safe-area-inset-top,0px)}
+footer{bottom:env(safe-area-inset-bottom,0px)}
+h1{font:500 clamp(28px,6vw,48px) "Cormorant Garamond",Georgia,serif;margin:10px 0 2px}
+p{margin:6px 0}
+input,button{pointer-events:auto;font:600 15px Figtree,system-ui,sans-serif;border-radius:99px;border:1px solid #ffd58a66;background:#141a45dd;color:#ffedcc;padding:11px 18px;margin:4px;box-sizing:border-box}
+input{width:min(320px,86vw);font-weight:400}
+button{cursor:pointer;background:#ffc96b;color:#2b1630}
+#veil{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:#050818bb;padding:16px}
+#env{width:min(300px,80vw);aspect-ratio:3/2;border-radius:6px;border:0;background:linear-gradient(155deg,#f6e3bd 49%,#e5c994 50%);position:relative;box-shadow:0 0 60px #ffb45a66}
+#env span{position:absolute;left:50%;top:50%;translate:-50% -50%;width:54px;height:54px;border-radius:50%;background:#98302b;color:#f6e3bd;font:500 22px/54px "Cormorant Garamond",serif}
+#letter{width:min(440px,100%);max-height:88%;overflow:auto;background:#f6e8c8;color:#3b2a20;padding:28px;border-radius:4px;font:500 20px/1.55 "Cormorant Garamond",Georgia,serif;box-shadow:0 0 70px #ffb45a55}
+#letter>*{animation:in 1.2s both}
+#letter>:nth-child(2){animation-delay:.8s}#letter>:nth-child(3){animation-delay:2s}#letter>:nth-child(4){animation-delay:3.4s}#letter>:nth-child(5){animation-delay:4.4s}#letter>:nth-child(6){animation-delay:5s}
+@keyframes in{from{opacity:0;transform:translateY(8px)}}
+h1{font-family:'Great Vibes',cursive;font-size:clamp(40px,9vw,66px);line-height:1.15}
+#letter,#card{font-family:'EB Garamond',Georgia,serif!important}
+#letter,#env{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='220' height='220'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.75' numOctaves='4' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .27 0 0 0 0 .1 0 0 0 .55 -.12'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E"),radial-gradient(circle at 15% 10%,#c99a4e55,#0000 35%),radial-gradient(circle at 90% 90%,#a5672a55,#0000 40%),radial-gradient(#fcf3da,#e9d19c)!important}
+#hint{padding:0 86px}
+#mute{pointer-events:auto;position:absolute;right:10px;top:10px;font-size:12px;padding:6px 12px;background:#141a45aa;color:#ffedcc}
+#env{filter:drop-shadow(0 0 30px #ffb45a88);background:repeating-linear-gradient(115deg,#0000 0 3px,#8a5a2012 3px 4px),linear-gradient(#f3ddb0,#dfbd80);outline:1px solid #a9782f;outline-offset:-9px}
+#env::before{content:"";position:absolute;inset:0 0 38% 0;background:linear-gradient(#fbeac4,#e8c98f);clip-path:polygon(0 0,100% 0,50% 100%)}
+#env span{background:radial-gradient(circle at 35% 30%,#d0544a,#8d2620 60%,#5e1512);box-shadow:0 3px 8px #0006,inset 0 0 0 5px #7d201b}
+#letter{text-align:center;padding:30px 34px;background:radial-gradient(circle at 12% 8%,#b9853a33,#0000 30%),radial-gradient(circle at 92% 88%,#a5672a44,#0000 35%),repeating-linear-gradient(93deg,#0000 0 4px,#7a521d0b 4px 5px),repeating-linear-gradient(3deg,#0000 0 6px,#7a521d09 6px 7px),radial-gradient(#fbf0d2,#ecd6a4);outline:1px solid #a9782f;outline-offset:-10px;box-shadow:inset 0 0 0 14px #0000,inset 0 0 50px #8a571f66,0 0 80px #ffb45a66}
+#letter::before,#letter::after{content:"✦ ❦ ✦";display:block;color:#a9782f;letter-spacing:8px}
+#dear,#mine{font:400 34px 'Pinyon Script',cursive;color:#7d2a1c}
+#mine{font-style:normal}
+#mine{display:block;text-align:right;font-size:22px}
+/* keep the bottom buttons above the 64px Netlify badge */
+@media (max-width:800px){footer{bottom:calc(env(safe-area-inset-bottom,0px) + 64px)}}
+[hidden]{display:none!important}
+</style>
+</head>
+<body>
+<svg id="land" viewBox="0 0 400 100" preserveAspectRatio="none" aria-hidden="true"><path fill="#1b1c48" d="M0 100V60L50 32L90 55L150 20L215 58L270 30L325 54L365 36L400 50V100Z"/><path fill="#04050f" d="M0 100V70q15-20 30-5q12-22 30-2l20 7V55h10l8-18l4 8l8-37l8 37l4-8l8 18h10v15h25q14-24 32-6q10-14 24 0h40l20-22l6 7l12-30l12 30l6-7l20 22q18-25 34-8q12-10 29 5V100Z"/></svg>
+<header class="ui"><button id="mute" type="button">Sound on</button><h1 id="title">A night for you</h1><p id="hint" aria-live="polite">Turn your sound on, then tap to begin.</p></header>
+<footer class="ui">
+<form id="form" hidden>
+<button>Release the lantern</button>
+</form>
+<p id="card" aria-live="polite" style="font:italic 500 26px 'Cormorant Garamond',Georgia,serif;min-height:1.4em;opacity:0"></p>
+<button id="sky" hidden>Light up the sky</button>
+</footer>
+<div id="veil" hidden>
+<button id="env" aria-label="A letter for you. Tap to open."><span>27</span></button>
+<div id="letter" hidden>
+<p id="dear">Dear you,</p>
+<p>You made it to the end of 2026, and that counts for something.</p>
+<p>May 2027 be gentle with you. May your steps feel lighter, your heart feel calmer, and the good things find you when you least expect them.</p>
+<p>The wish I sent into the sky for you tonight is still glowing. Don’t stop walking toward it. Happy New Year.</p>
+<p><i id="mine"></i></p>
+<p><button id="again">Watch it again</button></p>
+</div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+// change the names here
+const FROM="@Gaanggers",TO="Maha";
+const $=id=>document.getElementById(id),R=Math.random,calm=matchMedia("(prefers-reduced-motion: reduce)").matches;
+const renderer=new THREE.WebGLRenderer({alpha:true,antialias:true});
+renderer.setPixelRatio(Math.min(devicePixelRatio,2));
+document.body.insertBefore(renderer.domElement,$("land"));
+const scene=new THREE.Scene(),cam=new THREE.PerspectiveCamera(50,1,.1,300);
+cam.position.z=30;
+function resize(){renderer.setSize(innerWidth,innerHeight);cam.aspect=innerWidth/innerHeight;cam.updateProjectionMatrix()}
+addEventListener("resize",resize);resize();
+
+function canvas(w,h,draw){const c=document.createElement("canvas");c.width=w;c.height=h;draw(c.getContext("2d"),w,h);return new THREE.CanvasTexture(c)}
+function paper(g,w,h){
+  const l=g.createLinearGradient(0,0,0,h);l.addColorStop(0,"#a83c1c");l.addColorStop(.45,"#f48a2e");l.addColorStop(.8,"#ffc766");l.addColorStop(1,"#fff0b0");g.fillStyle=l;g.fillRect(0,0,w,h);
+  g.lineWidth=1;
+  for(let i=0;i<w*h/220;i++){const x=R()*w,y=R()*h;g.strokeStyle=R()<.5?"rgba(255,240,200,.22)":"rgba(120,40,10,.14)";g.beginPath();g.moveTo(x,y);g.lineTo(x+R()*12-6,y+R()*12-6);g.stroke()}
+  g.strokeStyle="rgba(110,35,8,.3)";g.lineWidth=Math.max(1,w/400);
+  for(let x=0;x<=w;x+=w/16){g.beginPath();g.moveTo(x,0);g.quadraticCurveTo(x+w/90,h/2,x,h);g.stroke()}
+  g.fillStyle="rgba(125,40,10,.65)";const u=w/64;
+  for(const y of [h*.1,h*.9])for(let x=u;x<w;x+=u*3){g.beginPath();g.moveTo(x,y-u);g.lineTo(x+u,y);g.lineTo(x,y+u);g.lineTo(x-u,y);g.fill()}
+  g.strokeStyle="rgba(135,45,10,.45)";
+  for(let x=w/8;x<w;x+=w/4)for(let a=-2;a<3;a++){g.beginPath();g.ellipse(x+Math.sin(a*.5)*h*.04,h*.85-Math.cos(a*.5)*h*.04,h*.012,h*.045,a*.5,0,7);g.stroke()}
+}
+const glow=canvas(64,64,g=>{const r=g.createRadialGradient(32,32,0,32,32,32);r.addColorStop(0,"rgba(255,210,130,1)");r.addColorStop(1,"rgba(255,140,40,0)");g.fillStyle=r;g.fillRect(0,0,64,64)});
+const small=canvas(128,192,g=>{g.beginPath();g.moveTo(24,16);g.quadraticCurveTo(64,0,104,16);g.lineTo(92,176);g.lineTo(36,176);g.clip();paper(g,128,192);g.fillStyle="#4a1a08";g.fillRect(36,170,56,6)});
+function sprite(map,add){return new THREE.Sprite(new THREE.SpriteMaterial({map,transparent:true,depthWrite:false,blending:add?THREE.AdditiveBlending:THREE.NormalBlending}))}
+
+// hero lantern with the wish written on it
+const face=document.createElement("canvas");face.width=2048;face.height=1024;
+const faceTex=new THREE.CanvasTexture(face);
+// deckled rice-paper label behind the writing
+function note(g,x){
+  const path=()=>{g.beginPath();
+    for(let i=0;i<=30;i++)g.lineTo(x-170+i*340/30,96+R()*7);
+    for(let i=0;i<=34;i++)g.lineTo(x+170-R()*7,96+i*340/34);
+    for(let i=0;i<=30;i++)g.lineTo(x+170-i*340/30,436-R()*7);
+    for(let i=0;i<=34;i++)g.lineTo(x-170+R()*7,436-i*340/34);
+    g.closePath()};
+  g.save();path();g.shadowColor="rgba(90,30,0,.55)";g.shadowBlur=26;g.fillStyle="#f8e9c4";g.fill();g.shadowBlur=0;g.clip();
+  const v=g.createRadialGradient(x,266,60,x,266,240);v.addColorStop(0,"rgba(255,250,230,.7)");v.addColorStop(1,"rgba(170,110,40,.45)");g.fillStyle=v;g.fillRect(x-175,90,350,350);
+  for(let i=0;i<5000;i++){g.fillStyle=R()<.5?"rgba(120,80,30,.16)":"rgba(255,255,240,.35)";g.fillRect(x-170+R()*340,96+R()*340,R()*1.8,R()*1.8)}
+  for(let i=0;i<220;i++){const a=x-170+R()*340,b=96+R()*340;g.strokeStyle="rgba(140,100,50,.2)";g.lineWidth=.6;g.beginPath();g.moveTo(a,b);g.quadraticCurveTo(a+R()*14-7,b+R()*14-7,a+R()*22-11,b+R()*22-11);g.stroke()}
+  g.restore();
+}
+function write(){
+  const g=face.getContext("2d");g.setTransform(2,0,0,2,0,0);paper(g,1024,512);note(g,256);
+  g.fillStyle="#4a1d0e";g.textAlign="center";
+  g.font="italic 500 34px 'EB Garamond',Georgia,serif";g.fillText("To "+TO,256,148,290);
+  g.font="60px 'Great Vibes',cursive";
+  ["May 2027","be gentle","with you"].forEach((t,i)=>g.fillText(t,256,225+i*62,290));
+  g.font="italic 500 30px 'EB Garamond',Georgia,serif";g.fillText("From "+FROM,256,408,290);
+  faceTex.anisotropy=8;faceTex.needsUpdate=true;
+}
+write();document.fonts.load("italic 500 50px 'EB Garamond'").then(write);document.fonts.load("60px 'Great Vibes'").then(write);
+const hero=new THREE.Group();
+const body=new THREE.Mesh(new THREE.CylinderGeometry(3.3,2.4,7,40,1,true,-Math.PI/2),new THREE.MeshBasicMaterial({map:faceTex,side:THREE.DoubleSide}));
+const halo=sprite(glow,true);halo.scale.set(17,17,1);halo.material.opacity=.5;
+const flame=sprite(glow,true);flame.position.y=-3.4;
+hero.add(halo,body,flame);scene.add(hero);
+for(const [r,y] of [[3.3,3.5],[2.4,-3.5]]){const ring=new THREE.Mesh(new THREE.TorusGeometry(r,.11,8,60),new THREE.MeshBasicMaterial({color:0x6b2a0c}));ring.rotation.x=Math.PI/2;ring.position.y=y;hero.add(ring)}
+
+const crowd=[];
+for(let i=0;i<380;i++){
+  const s=sprite(small),m=sprite(small),z=-60+R()*55,k=.8+R()*1.3;
+  s.scale.set(k,k*1.5,1);m.scale.set(k,k,1);m.material.opacity=.2;
+  s.position.set((R()-.5)*70,-16-R()*32,z);s.visible=m.visible=false;
+  scene.add(s,m);crowd.push({s,m,v:.025+R()*.035,p:R()*9});
+}
+
+// seven wishes, one inside each bright lantern
+const WISHES=["May your mornings feel lighter.","May your hard work finally bloom.","May you stay healthy, always.","May good news find you.","May your heart feel at home.","May money come easier this year.","May you be kinder to yourself."];
+const SLOTS=[[-.62,.45],[.58,.52],[-.05,.26],[.66,.06],[-.66,-.02],[.3,-.24],[-.34,-.34]];
+// 3D wish lanterns
+function wishFace(text){
+  return canvas(2048,1024,g=>{
+    g.scale(2,2);paper(g,1024,512);if(!text)return;
+    note(g,256);note(g,768);
+    g.fillStyle="#3d1208";g.textAlign="center";g.font="italic 500 50px 'EB Garamond',Georgia,serif";
+    const lines=[""];
+    text.split(" ").forEach(w=>{const i=lines.length-1,t=(lines[i]+" "+w).trim();if(g.measureText(t).width>300&&lines[i])lines.push(w);else lines[i]=t});
+    for(const x of [256,768])lines.forEach((t,i)=>g.fillText(t,x,256+(i-(lines.length-1)/2)*60));
+  });
+}
+const blank=wishFace(""),tube=new THREE.CylinderGeometry(3.3,2.4,7,40,1,true,-Math.PI/2),rim=new THREE.MeshBasicMaterial({color:0x6b2a0c});
+const wishes=SLOTS.map(([x,y],i)=>{
+  const s=new THREE.Group(),body=new THREE.Mesh(tube,new THREE.MeshBasicMaterial({map:blank,side:THREE.DoubleSide}));
+  const g=sprite(glow,true),f=sprite(glow,true);g.scale.set(17,17,1);g.material.opacity=.55;f.scale.set(3,3,1);f.position.y=-3.4;s.add(g,body,f);
+  for(const [r,h] of [[3.3,3.5],[2.4,-3.5]]){const o=new THREE.Mesh(new THREE.TorusGeometry(r,.13,8,48),rim);o.rotation.x=Math.PI/2;o.position.y=h;s.add(o)}
+  s.scale.setScalar(.34);s.visible=false;scene.add(s);return {s,body,x,y,i,age:0};
+});
+let found=0,wait=0;
+function toPlay(){
+  if(state!=="wait")return;
+  state="play";say("Now tap the sky.");idle=setTimeout(finale,12000);
+}
+function catchWish(l){
+  if(state!=="find"||!l||l.age)return;
+  wishes.forEach(o=>{if(o.age&&o.age<200)o.age=200});
+  l.body.material.map=wishFace(WISHES[l.i]);
+  l.age=1;found++;chime();$("card").textContent=WISHES[l.i];say(found+" of 7 wishes found");
+  burst(l.s.position.x,l.s.position.y,60,.2);
+  if(found<7)return;
+  state="wait";$("sky").textContent="Light up the sky";say("All 7 wishes are yours.");
+}
+
+// stars, moon and mist
+const heaven=new THREE.Group();scene.add(heaven);
+const sg=new THREE.BufferGeometry(),sv=[];
+for(let i=0;i<900;i++)sv.push((R()-.5)*220,(R()-.35)*120,-90);
+sg.setAttribute("position",new THREE.Float32BufferAttribute(sv,3));
+const stars=new THREE.Points(sg,new THREE.PointsMaterial({size:2.5*renderer.getPixelRatio(),sizeAttenuation:false,map:glow,transparent:true,depthWrite:false}));heaven.add(stars);
+const moon=sprite(canvas(256,256,g=>{let r=g.createRadialGradient(128,128,40,128,128,128);r.addColorStop(0,"rgba(255,232,180,.45)");r.addColorStop(1,"rgba(255,232,180,0)");g.fillStyle=r;g.fillRect(0,0,256,256);g.fillStyle="#fff0cc";g.beginPath();g.arc(128,128,46,0,7);g.fill();g.fillStyle="rgba(190,150,100,.25)";for(const [x,y,s] of [[112,112,12],[142,136,16],[120,148,7],[146,108,6]]){g.beginPath();g.arc(x,y,s,0,7);g.fill()}}));
+moon.scale.set(26,26,1);moon.position.set(28*Math.min(1.4,cam.aspect),25,-70);heaven.add(moon);
+[[0x6b4fa8,-30,-8],[0x2f6f9a,25,6],[0xb0567a,5,-26],[0x4a5ab8,-12,28]].forEach(([c,x,y])=>{const m=sprite(glow,true);m.material.color.set(c);m.material.opacity=.17;m.scale.set(90,34,1);m.position.set(x,y,-85);heaven.add(m)});
+
+// all sounds are synthesized
+let ac,out,noise,muted=false,lastBoom=-1;
+function audio(){
+  if(ac)return ac.resume();
+  const A=window.AudioContext||window.webkitAudioContext;if(!A)return;
+  ac=new A();out=ac.createGain();out.gain.value=muted?0:1;
+  const comp=ac.createDynamicsCompressor();out.connect(comp);comp.connect(ac.destination);
+  noise=ac.createBuffer(1,ac.sampleRate*3,ac.sampleRate);const d=noise.getChannelData(0);for(let i=0;i<d.length;i++)d[i]=R()*2-1;
+  [146.8,220,293.7,370].forEach(f=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f;g.gain.value=.012;o.connect(g);g.connect(out);o.start()});
+}
+function env(node,vol,dur,at,src=node){const g=ac.createGain();g.gain.setValueAtTime(.0001,at);g.gain.exponentialRampToValueAtTime(vol,at+.02);g.gain.exponentialRampToValueAtTime(.0001,at+dur);node.connect(g);g.connect(out);src.start(at);src.stop(at+dur)}
+function tone(f,to,dur,vol,delay=0){if(!ac)return;const o=ac.createOscillator(),at=ac.currentTime+delay;o.frequency.setValueAtTime(f,at);o.frequency.exponentialRampToValueAtTime(to,at+dur);env(o,vol,dur,at)}
+function hiss(type,f,to,dur,vol,delay=0){if(!ac)return;const s=ac.createBufferSource(),q=ac.createBiquadFilter(),at=ac.currentTime+delay;s.buffer=noise;q.type=type;q.frequency.setValueAtTime(f,at);q.frequency.exponentialRampToValueAtTime(to,at+dur);s.connect(q);env(q,vol,dur,at,s)}
+function boom(){ // every firework sounds equally loud
+  if(!ac||ac.currentTime-lastBoom<.12)return;lastBoom=ac.currentTime;
+  tone(170,45,.7,.8);hiss("lowpass",3500,200,1.2,.9);
+  hiss("bandpass",1400,700,.3,1); // sharp crack that small phone speakers can play
+  for(let i=0;i<18;i++)hiss("highpass",3500,6500,.05,.3,.2+R()*.9);
+}
+const chime=()=>[880,1108.7,1318.5,1760].forEach((f,i)=>tone(f,f,1.6,.09,i*.09));
+const whoosh=()=>{hiss("bandpass",200,2400,2.6,.3);tone(220,440,2.4,.07)};
+const rustle=()=>{for(let i=0;i<7;i++)hiss("bandpass",1500+R()*3000,900,.12,.16,i*.07)};
+const bell=()=>[523.3,659.3,784,1046.5,1318.5].forEach((f,i)=>tone(f,f,2.8,.1,i*.22));
+$("mute").onclick=()=>{muted=!muted;audio();if(out)out.gain.value=muted?0:1;$("mute").textContent=muted?"Sound off":"Sound on"};
+
+const N=5000,pos=new Float32Array(N*3),col=new Float32Array(N*3),P=[];
+const geo=new THREE.BufferGeometry();
+geo.setAttribute("position",new THREE.BufferAttribute(pos,3));
+geo.setAttribute("color",new THREE.BufferAttribute(col,3));
+const pts=new THREE.Points(geo,new THREE.PointsMaterial({size:5*renderer.getPixelRatio(),sizeAttenuation:false,map:glow,vertexColors:true,transparent:true,depthWrite:false,blending:THREE.AdditiveBlending}));
+pts.frustumCulled=false;scene.add(pts);
+const hues=["#ffd36b","#ff7a9c","#8fe3ff","#c9a2ff","#fff1d0"].map(c=>new THREE.Color(c));
+function burst(x,y,count,speed){
+  const c=hues[R()*hues.length|0];boom();
+  for(let i=0;i<count&&P.length<N;i++){
+    const a=R()*6.283,u=R()*2-1,q=Math.sqrt(1-u*u),v=speed*(.7+R()*.3);
+    P.push({x,y,z:-20,vx:Math.cos(a)*q*v,vy:Math.sin(a)*q*v,vz:u*v,life:1,d:.007+R()*.007,c});
+  }
+}
+function year(){
+  const c=document.createElement("canvas");c.width=200;c.height=60;const g=c.getContext("2d");
+  g.font="bold 60px Georgia";g.textAlign="center";g.fillText("2027",100,52);
+  const d=g.getImageData(0,0,200,60).data,k=Math.min(.22,cam.aspect*.21);
+  for(let y=0;y<60;y+=2)for(let x=0;x<200;x+=2)if(d[(y*200+x)*4+3]>128&&P.length<N)
+    P.push({x:(x-100)*k,y:cam.position.y+5+(30-y)*k,z:-10,vx:0,vy:0,vz:0,life:1.8,d:.006,c:hues[0],still:true});
+}
+
+let state="gate",t=0,taps=0,idle;
+const say=s=>$("hint").textContent=s;
+// opening fireworks, then the lantern screen
+$("form").hidden=true;hero.visible=false;
+$("title").textContent="A night for you";say("Turn your sound on, then tap to begin.");
+let show=[];
+function begin(){
+  if(state!=="gate")return;
+  state="intro";audio();$("title").textContent="Happy New Year";say("");
+  show=[setTimeout(year,700),setTimeout(()=>say("Tap to continue"),2500),setTimeout(enterMenu,7000)];
+  for(let i=0;i<22;i++)show.push(setTimeout(()=>burst((R()-.5)*34*Math.min(1,cam.aspect+.2),R()*18-5,230,.25+R()*.2),i*(calm?600:280)));
+}
+addEventListener("keydown",e=>{if(e.key==="Enter")state==="gate"?begin():enterMenu()});
+function enterMenu(){
+  if(state!=="intro")return;
+  show.forEach(clearTimeout);state="write";hero.visible=true;hero.position.y=-22;$("form").hidden=false;
+  $("title").textContent="A Thousand Lanterns for 2027";say("This lantern already carries a wish.");
+}
+$("form").onsubmit=e=>{
+  e.preventDefault();
+  document.activeElement.blur();state="fly";t=0;$("form").hidden=true;
+  $("title").textContent="";say("There it goes.");whoosh();chime();
+  crowd.forEach((l,i)=>{const near=i<230;l.v*=1.4;l.s.visible=true;l.s.position.y=near?-14+R()*38:-18-R()*26;l.s.material.opacity=0;l.boost=.12});
+  $("land").style.transform="translateY(70%)";
+};
+function finale(){
+  if(state!=="play")return;state="end";clearTimeout(idle);$("sky").hidden=true;
+  say("");
+  for(let i=0;i<9;i++)setTimeout(()=>burst((R()-.5)*30,cam.position.y+R()*14-2,260,.4),i*350);
+  bell();setTimeout(()=>{$("veil").hidden=false;$("env").focus()},3800);
+}
+function tap(x,y){
+  if(state==="wait")toPlay();
+  if(state!=="play")return;
+  taps++;tone(500,1500,.3,.06);burst(x,y,180+taps*90,.25+taps*.07);burst(x+(R()-.5)*8,y+(R()-.5)*6,120,.16);
+  say(["Brighter.","One more…"][taps-1]||"");
+  if(taps>=3)finale();
+}
+renderer.domElement.onpointerdown=e=>{
+  audio();
+  if(state==="gate")return; // starts on click, so phones allow the sound
+  if(state==="intro")return enterMenu();
+  if(state==="write")return chime();
+  if(state==="find"){
+    let best,dist=60;
+    for(const l of wishes){
+      if(l.age)continue;
+      const v=l.s.position.clone().project(cam),d=Math.hypot((v.x+1)/2*innerWidth-e.clientX,(1-v.y)/2*innerHeight-e.clientY);
+      if(d<dist){dist=d;best=l}
+    }
+    return catchWish(best);
+  }
+  const h=Math.tan(25*Math.PI/180)*50;
+  tap((e.clientX/innerWidth*2-1)*h*cam.aspect,cam.position.y+(1-e.clientY/innerHeight*2)*h);
+};
+renderer.domElement.onclick=begin;
+$("sky").onclick=()=>state==="find"?catchWish(wishes.find(l=>!l.age)):tap((R()-.5)*20,cam.position.y+4+R()*8);
+$("env").onclick=()=>{
+  $("dear").textContent="Dear "+TO+",";
+  $("mine").innerHTML='With love, <a href="https://t.me/Gaanggers" target="_blank" rel="noopener" style="color:inherit">'+FROM+"</a>";
+  $("env").hidden=true;$("letter").hidden=false;rustle();chime();
+};
+$("again").onclick=()=>location.reload();
+
+function frame(now){
+  requestAnimationFrame(frame);
+  const time=now/1000,water=-13;
+  heaven.position.y=cam.position.y*.9;stars.material.opacity=.7+Math.sin(time*2)*.25;
+  flame.scale.setScalar(2.6+Math.sin(time*13)*.25+R()*.2);
+  if(state==="gate"||state==="intro"||state==="write"){hero.position.y+=(1+Math.sin(time)*.25-hero.position.y)*.04;hero.scale.setScalar(Math.min(1,cam.aspect*1.4))}
+  else{
+    t++;
+    cam.position.y+=(Math.min(14,t*.025)-cam.position.y)*.03;
+    hero.position.y+=(cam.position.y-1+Math.sin(time*.7)-hero.position.y)*.012;
+    hero.position.z+=(-6-hero.position.z)*.006;
+    hero.scale.multiplyScalar(hero.scale.x>.6?.996:1);
+    hero.rotation.y=Math.sin(time*.4)*.25;
+    if(state==="fly"&&t===70)say("You’re not the only one wishing tonight.");
+    if(state==="fly"&&t===150){
+      state="find";say("Tap a bright lantern to open its wish.");$("sky").textContent="Open a wish";$("sky").hidden=false;
+      wishes.forEach(l=>{l.s.visible=true;l.s.position.set(l.x*8,cam.position.y-20-l.i*2,2)});
+    }
+    if(t>90&&t%(calm?150:70)===0)burst((R()-.5)*50,cam.position.y+R()*14,50,.11);
+  }
+  for(const l of crowd){
+    if(!l.s.visible)continue;
+    const p=l.s.position;p.y+=l.v+(l.boost||0);l.boost*=.985;l.s.material.opacity=Math.min(1,l.s.material.opacity+.02);p.x+=Math.sin(time*.5+l.p)*.006;
+    if(p.y>cam.position.y+32)p.y=cam.position.y-32-R()*6;
+    l.m.position.set(p.x+Math.sin(time*2+p.y)*.15,2*water-p.y,p.z);
+    l.m.visible=p.y>water;
+  }
+  if(state==="wait"&&++wait>100)toPlay();
+  for(const l of wishes){
+    if(!l.s.visible)continue;
+    const p=l.s.position,w=13*cam.aspect;
+    if(l.age)l.age++;
+    const zoom=l.age&&l.age<200,size=zoom?Math.min(1,cam.aspect*1.7):.34;
+    l.s.scale.setScalar(l.s.scale.x+(size-l.s.scale.x)*.07);
+    l.s.rotation.y=zoom?l.s.rotation.y*.9:Math.sin(time*.8+l.i)*.7;
+    if(l.age>=200){p.y+=Math.min(.22,(l.age-200)*.004);if(p.y>cam.position.y+24)l.s.visible=false}
+    else{
+      const tx=zoom?0:l.x*Math.min(w,18),ty=cam.position.y+(zoom?0:l.y*13+Math.sin(time+l.i)*.4);
+      p.x+=(tx-p.x)*.05;p.y+=(ty-p.y)*.05;p.z+=((zoom?14:2)-p.z)*.05;
+    }
+  }
+  let n=0;
+  for(const p of P){
+    p.life-=p.d;if(p.life<=0)continue;
+    if(!p.still){p.vx*=.97;p.vy=p.vy*.97-.003;p.vz*=.97;p.x+=p.vx;p.y+=p.vy;p.z+=p.vz}
+    const a=Math.min(1,p.life);
+    pos.set([p.x,p.y,p.z],n*3);col.set([p.c.r*a,p.c.g*a,p.c.b*a],n*3);P[n++]=p;
+  }
+  P.length=n;geo.setDrawRange(0,n);
+  geo.attributes.position.needsUpdate=geo.attributes.color.needsUpdate=true;
+  renderer.render(scene,cam);
+}
+requestAnimationFrame(frame);
+</script>
+</body>
+</html>
